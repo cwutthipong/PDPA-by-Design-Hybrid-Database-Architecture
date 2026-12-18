@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDPA-by-Design MariaDB 11.8 Benchmark</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #1e293b;
+        --muted: #64748b;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --border: #e2e8f0;
+      }
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 2rem;
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 1050px;
+        margin: 0 auto;
+      }
+      header {
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 1rem;
+      }
+      h1 {
+        margin: 0 0 0.4rem 0;
+        font-size: 1.6rem;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin: 0;
+        font-size: 0.95rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: flex-end;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+      label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      input,
+      select {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.95rem;
+      }
+      input {
+        width: 110px;
+      }
+      button {
+        padding: 0.6rem 1.2rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: #fff;
+        background: var(--primary);
+        transition: background 0.2s;
+      }
+      button:hover {
+        background: var(--primary-hover);
+      }
+      button.secondary {
+        background: #0f766e;
+      }
+      button.secondary:hover {
+        background: #115e59;
+      }
+      button.outline {
+        background: #fff;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      button.outline:hover {
+        background: #f1f5f9;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.95rem;
+      }
+      th {
+        background: #f1f5f9;
+        font-weight: 600;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+      .pass {
+        background: #dcfce7;
+        color: var(--success);
+      }
+      .fail {
+        background: #fee2e2;
+        color: var(--danger);
+      }
+      #status {
+        margin-top: 0.75rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>PDPA-by-Design Database Benchmark (MariaDB 11.8 LTS)</h1>
+        <p class="subtitle">
+          Empirical Comparison of Relational, Vector, and Hybrid Approaches
+          across 5 Digital Marketing Scenarios
+        </p>
+      </header>
+
+      <section class="card">
+        <div class="controls">
+          <div class="field">
+            <label for="scenario">Marketing Campaign Scenario</label>
+            <select id="scenario">
+              <option value="rule_based">
+                1. Rule-Based / Loyalty (Electronics)
+              </option>
+              <option value="lookalike" selected>
+                2. Lookalike / Product Launch (Eco-Friendly)
+              </option>
+              <option value="cross_sell">
+                3. Cross-Selling (Latent WFH / Back Pain)
+              </option>
+              <option value="retention">4. Retention / Churn Prevention</option>
+              <option value="flash_sale">
+                5. Real-Time Opt-Out / Flash Sale
+              </option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="topK">Vector Top-K</label>
+            <input type="number" id="topK" value="500" />
+          </div>
+          <div class="field">
+            <label for="runs">Runs</label>
+            <input type="number" id="runs" value="10" />
+          </div>
+          <div class="field">
+            <label for="batchSize">Erasure Batch</label>
+            <input type="number" id="batchSize" value="500" />
+          </div>
+          <button id="btnBenchmark">1. Run Segmentation Benchmark</button>
+          <button id="btnPdpa" class="secondary">
+            2. Run PDPA Compliance Tests
+          </button>
+          <button id="btnExport" class="outline">Export CSV</button>
+        </div>
+        <div id="status">Ready to execute tests against MariaDB 11.8.</div>
+      </section>
+
+      <section class="card">
+        <h2>Table 1. Marketing Segmentation Performance & Query Latency</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Target Found</th>
+              <th>Eligible Opt-in (Reach)</th>
+              <th>Precision@K (%)</th>
+              <th>Mean Latency (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="table1Body">
+            <tr>
+              <td colspan="5" style="text-align: center; color: #94a3b8">
+                Click "Run Segmentation Benchmark" to populate data
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Table 2. Empirical Verification of PDPA-by-Design Safeguards</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>PDPA Dimension</th>
+              <th>Test Scenario</th>
+              <th>Observed Result</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="table2Body">
+            <tr>
+              <td colspan="4" style="text-align: center; color: #94a3b8">
+                Click "Run PDPA Compliance Tests" to populate data
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <script>
+      const statusEl = document.getElementById("status");
+      let latestResults = { table1: null, table2: null };
+
+      document
+        .getElementById("btnBenchmark")
+        .addEventListener("click", async () => {
+          statusEl.textContent = "Running campaign benchmark on MariaDB...";
+          try {
+            const res = await fetch("/api/benchmark", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                scenario: document.getElementById("scenario").value,
+                topK: document.getElementById("topK").value,
+                runs: document.getElementById("runs").value,
+              }),
+            });
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+
+            latestResults.table1 = data;
+            document.getElementById("table1Body").innerHTML = `
+          <tr>
+            <td><strong>1. Relational (SQL Rule-Based)</strong></td>
+            <td>${data.relational.found}</td>
+            <td>${data.relational.eligibleOptIn}</td>
+            <td>${data.relational.precision}</td>
+            <td>${data.relational.latencyMs}</td>
+          </tr>
+          <tr>
+            <td><strong>2. Standalone Vector Search</strong></td>
+            <td>${data.vector.found}</td>
+            <td><em>${data.vector.eligibleOptIn}</em></td>
+            <td>${data.vector.precision}</td>
+            <td>${data.vector.latencyMs}</td>
+          </tr>
+          <tr>
+            <td><strong>3. Hybrid (PDPA by Design)</strong></td>
+            <td>${data.hybrid.found}</td>
+            <td>${data.hybrid.eligibleOptIn}</td>
+            <td>${data.hybrid.precision}</td>
+            <td>${data.hybrid.latencyMs}</td>
+          </tr>
+        `;
+            statusEl.textContent = `Completed: ${data.scenarioName}`;
+          } catch (err) {
+            statusEl.textContent = "Error: " + err.message;
+          }
+        });
+
+      document.getElementById("btnPdpa").addEventListener("click", async () => {
+        statusEl.textContent =
+          "Running PDPA compliance and atomic erasure tests...";
+        try {
+          const res = await fetch("/api/pdpa-test", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              batchSize: document.getElementById("batchSize").value,
+            }),
+          });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+
+          latestResults.table2 = data;
+          const badge = (s) =>
+            `<span class="badge ${s === "Pass" ? "pass" : "fail"}">${s}</span>`;
+          document.getElementById("table2Body").innerHTML = `
+          <tr>
+            <td><strong>Data Minimization (RBAC)</strong></td>
+            <td>marketing_analyst queries customers_pii</td>
+            <td>${data.rbac.result}</td>
+            <td>${badge(data.rbac.status)}</td>
+          </tr>
+          <tr>
+            <td><strong>Consent Enforcement</strong></td>
+            <td>Verify opt-out exclusion in campaign view</td>
+            <td>${data.consent.result}</td>
+            <td>${badge(data.consent.status)}</td>
+          </tr>
+          <tr>
+            <td><strong>Right to Erasure (Single)</strong></td>
+            <td>DELETE 1 record via ON DELETE CASCADE</td>
+            <td>${data.erasureSingle.result}</td>
+            <td>${badge(data.erasureSingle.status)}</td>
+          </tr>
+          <tr>
+            <td><strong>Right to Erasure (Batch)</strong></td>
+            <td>DELETE batch records in 1 transaction</td>
+            <td>${data.erasureBatch.result}</td>
+            <td>${badge(data.erasureBatch.status)}</td>
+          </tr>
+        `;
+          statusEl.textContent = "PDPA compliance tests completed.";
+        } catch (err) {
+          statusEl.textContent = "Error: " + err.message;
+        }
+      });
+
+      document.getElementById("btnExport").addEventListener("click", () => {
+        if (!latestResults.table1)
+          return alert("Please run the benchmark first.");
+        const d = latestResults.table1;
+        const size = d.datasetSize || "unknown";
+        const csv = [
+          "DatasetSize,Scenario,Approach,TargetFound,EligibleOptIn,PrecisionAtK,MeanLatencyMs",
+          `${size},"${d.scenarioName}",Relational,${d.relational.found},${d.relational.eligibleOptIn},${d.relational.precision},${d.relational.latencyMs}`,
+          `${size},"${d.scenarioName}",StandaloneVector,${d.vector.found},${d.vector.eligibleOptIn},${d.vector.precision},${d.vector.latencyMs}`,
+          `${size},"${d.scenarioName}",HybridPDPA,${d.hybrid.found},${d.hybrid.eligibleOptIn},${d.hybrid.precision},${d.hybrid.latencyMs}`,
+        ].join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `benchmark_${size}_${document.getElementById("scenario").value}.csv`;
+        link.click();
+      });
+    </script>
+  </body>
+</html>
